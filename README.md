@@ -13,3 +13,5 @@
 2.4 [Helm](/2.4/README.md)
 
 3.1 [Компоненты Kubernetes](/3.1/README.md)
+
+3.2 [Установка Kubernetes](/3.2/README.md)

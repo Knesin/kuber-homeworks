@@ -1,0 +1,39 @@
+VAGRANTFILE_API_VERSION = "2"
+ENV['VAGRANT_SERVER_URL'] = 'https://vagrant.elab.pro'
+
+Vagrant.configure(VAGRANTFILE_API_VERSION) do |config|
+  nodes = [
+    { name: "k8s-master",   ip: "192.168.56.10", cpus: "2", mem: "2048" },
+    { name: "k8s-worker-1", ip: "192.168.56.11", cpus: "2", mem: "2048" },
+    { name: "k8s-worker-2", ip: "192.168.56.12", cpus: "2", mem: "2048" },
+    { name: "k8s-worker-3", ip: "192.168.56.13", cpus: "2", mem: "2048" },
+    { name: "k8s-worker-4", ip: "192.168.56.14", cpus: "2", mem: "2048" }
+  ]
+
+  hosts_entries = nodes.map { |n| "#{n[:ip]} #{n[:name]}" }.join("\n")
+
+  nodes.each do |node|
+    config.vm.define node[:name] do |m|
+      m.vm.box = 'ubuntu/22.04'
+      m.vm.host_name = node[:name]
+      m.vm.network "private_network", ip: node[:ip]
+
+      m.vm.provider :virtualbox do |res|
+        res.customize ["modifyvm", :id, "--cpus", node[:cpus]]
+        res.customize ["modifyvm", :id, "--memory", node[:mem]]
+      end
+
+      # Заполняем /etc/hosts на всех нодах
+      m.vm.provision "shell", inline: <<-SHELL
+        cat <<EOF >> /etc/hosts
+#{hosts_entries}
+EOF
+      SHELL
+    end
+  end
+
+  config.vm.provision "ansible_local" do |ansible|
+    ansible.playbook = "playbook.yml"
+    ansible.compatibility_mode = "2.0"
+  end
+end
