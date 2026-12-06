@@ -33,8 +33,9 @@
 
 - Будем использовать версию Ubuntu 22.04 LTS, как для последних версий Kubernetes необходима более новая версия ядра
 - Конфикурация ВМ [Vagrantfile](./Vagrantfile)
-- Плэйбук для установка пакетов для запуска kubeadm [playbook.yml](./playbook.yml)
+- Плэйбук [playbook.yml](./playbook.yml) при развертывании ВМ отключает swap, настраивает модули ядра, устанавливает пакеты для kubeadm, настраивает containerd, устанавливает kubеadm и выводит информацию о ноде
 - Запуск `vagrant up`
+  
     ![screen1](img/img1.png)
 - Подключаемся к мастеру `vagrant ssh k8s-master` и выполняем запуск
     ```bash
